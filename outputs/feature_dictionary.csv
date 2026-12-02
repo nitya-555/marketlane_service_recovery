@@ -1,0 +1,26 @@
+feature,family,business_meaning,calculation,lookback,availability_timestamp_rule,missing_or_no_history_treatment
+delivered_orders_6m,Purchase,Recent successful purchases,"Orders placed in [cutoff-6m, cutoff) with delivered_at < cutoff, excluding returns known before cutoff",6 months,placed_at & delivered_at < cutoff; status_updated_at < cutoff for returns,No orders -> 0
+delivered_orders_3m,Purchase,Very recent successful purchases (baseline input),"Same as above, placed in [cutoff-3m, cutoff)",3 months,as above,No orders -> 0
+delivered_spend_6m,Purchase,Recent merchandise value bought,Sum of line_total_inr of the delivered_orders_6m orders,6 months,as above,No orders -> 0 INR
+days_since_last_delivered_order,Purchase,Recency of last known successful purchase,"cutoff - max(placed_at) of delivered_orders_6m orders, in days",6 months,as above,None in 6m -> NaN + no_delivered_order_6m = 1
+orders_placed_1m,Purchase,"Ordering attempts last month, regardless of outcome","Orders with placed_at in [cutoff-1m, cutoff)",1 month,placed_at < cutoff,No orders -> 0
+cancel_return_6m,Fulfilment,Known failed orders,"Orders whose CANCELLED/RETURNED status became final in [cutoff-6m, cutoff)",6 months,status_updated_at < cutoff,None -> 0
+deliveries_6m,Fulfilment,Delivery exposure (denominator for late share),"Deliveries with delivered_at in [cutoff-6m, cutoff)",6 months,delivered_at < cutoff,None -> 0
+late_deliveries_3m,Fulfilment,Recent late deliveries,"Deliveries in [cutoff-3m, cutoff) with days_late > 0",3 months,delivered_at < cutoff,None -> 0
+late_deliveries_6m,Fulfilment,Late deliveries over 6 months,"Deliveries in [cutoff-6m, cutoff) with days_late > 0",6 months,delivered_at < cutoff,None -> 0
+max_days_late_3m,Fulfilment,Worst recent lateness,"max(days_late) over deliveries in [cutoff-3m, cutoff)",3 months,delivered_at < cutoff,No deliveries -> 0 (no lateness experienced)
+late_share_6m,Fulfilment,Reliability experienced,late_deliveries_6m / deliveries_6m,6 months,delivered_at < cutoff,No deliveries -> NaN + no_delivery_6m = 1
+tickets_3m,Support & feedback,Recent support contacts,"Tickets with opened_at in [cutoff-3m, cutoff)",3 months,opened_at < cutoff,None -> 0
+unresolved_tickets_at_cutoff,Support & feedback,Issues still open at month start,opened_at < cutoff AND (resolved_at null OR resolved_at >= cutoff); final status ignored,All history since Jan 2024,"opened_at, resolved_at vs cutoff",None -> 0
+ratings_6m,Support & feedback,Feedback volume,"Ratings with submitted_at in [cutoff-6m, cutoff)",6 months,submitted_at < cutoff,None -> 0
+avg_rating_6m,Support & feedback,Recent satisfaction,Mean rating_1_to_5 of those ratings,6 months,submitted_at < cutoff,No rating -> NaN + no_rating_6m = 1
+low_ratings_6m,Support & feedback,Recent dissatisfaction,"Ratings <= 2 in [cutoff-6m, cutoff)",6 months,submitted_at < cutoff,None -> 0
+sessions_1m,Engagement & outreach,Recent app engagement,"De-duplicated sessions with started_at in [cutoff-1m, cutoff)",1 month,started_at < cutoff,None -> 0
+sessions_3m,Engagement & outreach,Medium-term app engagement,"De-duplicated sessions in [cutoff-3m, cutoff)",3 months,started_at < cutoff,None -> 0
+add_to_cart_1m,Engagement & outreach,Purchase intent signals,"Sum of add_to_cart_events in sessions of [cutoff-1m, cutoff)",1 month,started_at < cutoff,None -> 0
+outreach_3m,Engagement & outreach,Prior service contacts (selection-biased),"Outreach attempts with contacted_at in [cutoff-3m, cutoff)",3 months,contacted_at < cutoff,None -> 0
+outreach_reached_3m,Engagement & outreach,Prior contacts that reached the customer,"Attempts with contact_result = Reached in [cutoff-3m, cutoff)",3 months,contacted_at < cutoff,None -> 0
+tenure_days,Customer,Account age,"cutoff - registered_at, in days",n/a,registered_at < cutoff,Always defined for eligible rows
+no_delivered_order_6m,Indicator,No known successful purchase in 6m,1 if days_since_last_delivered_order is NaN,6 months,as purchase,Never missing
+no_delivery_6m,Indicator,No delivery experienced in 6m,1 if late_share_6m is NaN,6 months,as fulfilment,Never missing
+no_rating_6m,Indicator,No rating given in 6m,1 if avg_rating_6m is NaN,6 months,as feedback,Never missing

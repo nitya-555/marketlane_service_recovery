@@ -1,0 +1,11 @@
+hypothesis,feature idea,expected signal,test,decision if unsupported
+H1 Frequent recent buyers buy again,"orders_6m, orders_3m, orders_1m",+ positive,cohort purchase rate by bucket; chi-square; Mann-Whitney,drop feature
+H2 Longer since last purchase -> lower chance,days_since_last_purchase (+ never_purchased),- negative,quintile cohorts; rank test,drop feature
+H3 Higher historical sales -> more engaged,"sales_6m, avg_basket_6m",+ positive (basket: uncertain),cohorts + tests,drop feature
+H4 Recent late deliveries hurt,"late_deliveries_3m, late_rate_6m, avg_days_late_6m",- negative,late vs not-late cohorts; chi-square,drop feature
+H5 Unresolved / recent tickets hurt,"tickets_3m, unresolved_tickets_asof",- negative,cohorts by 0/1/2+; chi-square,drop feature
+H6 Low historic ratings hurt,"avg_rating_hist, low_ratings_3m",+ for rating / - for low ratings,rating-bucket cohorts,drop feature
+H7 Recent app activity signals intent,"sessions_1m, sessions_3m, add_to_cart_3m",+ positive,cohorts + rank test,drop feature
+H8 Past cancellations/returns reduce loyalty,cancel_return_3m,- / uncertain,cohorts + chi-square,drop feature
+"H9 Prior service contacts: selection effect, not causal",prior_contacts_3m,uncertain,cohorts; interpret descriptively only,keep out of causal claims
+H10 Newer customers behave differently,tenure_days,uncertain,quintile cohorts,drop feature
